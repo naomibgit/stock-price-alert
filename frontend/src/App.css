@@ -1,0 +1,24 @@
+body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f8; color: #222; }
+.app { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+nav { display: flex; align-items: center; gap: 16px; background: #1e3a5f; padding: 12px 20px; border-radius: 8px; }
+nav h1 { color: white; font-size: 20px; margin: 0 auto 0 0; }
+nav a { color: #cfe0f5; text-decoration: none; }
+nav a.active { color: white; font-weight: bold; text-decoration: underline; }
+.badge { background: #e63946; color: white; border-radius: 10px; padding: 1px 7px; font-size: 12px; }
+
+main { background: white; margin-top: 20px; padding: 20px; border-radius: 8px; }
+
+input, select { padding: 8px; margin: 4px; border: 1px solid #ccc; border-radius: 4px; }
+button { padding: 8px 12px; margin: 4px; background: #1e3a5f; color: white; border: none; border-radius: 4px; cursor: pointer; }
+button.danger { background: #e63946; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid #eee; }
+th { background: #f0f3f7; }
+tr.hit { background: #fff4d6; }
+
+.notice { background: #fff4d6; border-left: 4px solid #f4a100; padding: 10px; margin: 8px 0; }
+.hint { color: #777; font-size: 13px; }
+.cards { display: flex; gap: 12px; margin-top: 16px; }
+.card { flex: 1; padding: 20px; background: #f0f3f7; border-radius: 8px; text-align: center; text-decoration: none; color: #1e3a5f; font-weight: bold; }
