@@ -1,51 +1,80 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Routes, Route, NavLink } from 'react-router-dom';
-import { sampleStocks, sampleWatchlist, sampleAlerts } from './sampleData';
+import * as api from './api';
 import Home from './pages/Home';
 import Search from './pages/Search';
 import Watchlist from './pages/Watchlist';
 import Alerts from './pages/Alerts';
 
-// An alert is "triggered" when the price reaches the target
-export function isTriggered(alert, stocks) {
-  const stock = stocks.find((s) => s.stock_id === alert.stock_id);
-  return alert.direction === 'above'
-    ? stock.current_price >= alert.target_price
-    : stock.current_price <= alert.target_price;
-}
-
 export default function App() {
-  // All app data lives here and is passed to the pages
-  const [stocks, setStocks] = useState(sampleStocks);
-  const [watchlist, setWatchlist] = useState(sampleWatchlist);
-  const [alerts, setAlerts] = useState(sampleAlerts);
+  // Data comes from MySQL through the backend
+  const [stocks, setStocks] = useState([]);
+  const [watchlist, setWatchlist] = useState([]);
+  const [alerts, setAlerts] = useState([]);
+  const [symbol, setSymbol] = useState('AAPL'); // the stock shown on the chart
+  const [error, setError] = useState('');
 
-  // Simulates market movement: each price moves up or down by up to 5%
-  function refreshPrices() {
-    setStocks(stocks.map((s) => ({
-      ...s,
-      current_price: +(s.current_price * (0.95 + Math.random() * 0.1)).toFixed(2),
-    })));
+  // GET everything from the backend
+  async function loadData() {
+    try {
+      const [s, w, a] = await Promise.all([api.getStocks(), api.getWatchlist(), api.getAlerts()]);
+      setStocks(s);
+      setWatchlist(w);
+      setAlerts(a);
+      setError('');
+    } catch {
+      setError("Can't reach the backend. Is it running on port 5001?");
+    }
   }
 
-  const triggeredCount = alerts.filter((a) => isTriggered(a, stocks)).length;
+  // Load once when the page opens
+  useEffect(() => { loadData(); }, []);
+
+  // Send a change to the backend, then reload so the page shows what's saved in MySQL
+  async function save(request) {
+    try {
+      await request();
+      await loadData();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  // Actions the pages can use
+  const actions = {
+    refreshPrices: () => save(api.refreshPrices),
+    addToWatchlist: (stockId) => save(() => api.addToWatchlist(stockId)),
+    removeFromWatchlist: (watchlistId) => save(() => api.removeFromWatchlist(watchlistId)),
+    createAlert: (stockId, target, direction) => save(() => api.createAlert(stockId, target, direction)),
+    updateAlert: (alertId, target) => save(() => api.updateAlert(alertId, target)),
+    deleteAlert: (alertId) => save(() => api.deleteAlert(alertId)),
+  };
+
+  const triggeredCount = alerts.filter((a) => a.triggered).length;
 
   return (
     <div className="app">
       <nav>
-        <h1>📈 Stock Price Alert</h1>
-        <NavLink to="/">Home</NavLink>
+        <span className="logo">📈 Stock Price Alert</span>
+        <NavLink to="/">Chart</NavLink>
         <NavLink to="/search">Search</NavLink>
         <NavLink to="/watchlist">Watchlist</NavLink>
         <NavLink to="/alerts">Alerts {triggeredCount > 0 && <span className="badge">{triggeredCount}</span>}</NavLink>
       </nav>
 
+      {error && <div className="error">⚠️ {error}</div>}
+
       <main>
         <Routes>
-          <Route path="/" element={<Home stocks={stocks} alerts={alerts} refreshPrices={refreshPrices} />} />
-          <Route path="/search" element={<Search stocks={stocks} watchlist={watchlist} setWatchlist={setWatchlist} />} />
-          <Route path="/watchlist" element={<Watchlist stocks={stocks} watchlist={watchlist} setWatchlist={setWatchlist} />} />
-          <Route path="/alerts" element={<Alerts stocks={stocks} alerts={alerts} setAlerts={setAlerts} />} />
+          <Route path="/" element={
+            <Home stocks={stocks} watchlist={watchlist} alerts={alerts}
+              symbol={symbol} setSymbol={setSymbol} actions={actions} />} />
+          <Route path="/search" element={
+            <Search watchlist={watchlist} setSymbol={setSymbol} actions={actions} />} />
+          <Route path="/watchlist" element={
+            <Watchlist watchlist={watchlist} setSymbol={setSymbol} actions={actions} />} />
+          <Route path="/alerts" element={
+            <Alerts stocks={stocks} alerts={alerts} actions={actions} />} />
         </Routes>
       </main>
     </div>

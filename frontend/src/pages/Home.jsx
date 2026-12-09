@@ -1,32 +1,60 @@
-import { Link } from 'react-router-dom';
-import { isTriggered } from '../App';
+import StockChart from '../components/StockChart';
+import Change from '../components/Change';
 
-export default function Home({ stocks, alerts, refreshPrices }) {
-  const triggered = alerts.filter((a) => isTriggered(a, stocks));
+// Main screen: big chart on the left, watchlist and alerts on the right
+export default function Home({ stocks, watchlist, alerts, symbol, setSymbol, actions }) {
+  const stock = stocks.find((s) => s.symbol === symbol);
+  if (!stock) return <p className="muted">Loading…</p>;
+
+  const watching = watchlist.some((w) => w.stock_id === stock.stock_id);
+  const triggered = alerts.filter((a) => a.triggered);
 
   return (
-    <div>
-      <h2>Welcome!</h2>
-      <p>Track stock prices and get an alert when a stock reaches your target price.</p>
-
-      {/* On-site alert notifications */}
-      {triggered.map((a) => {
-        const stock = stocks.find((s) => s.stock_id === a.stock_id);
-        return (
-          <div key={a.alert_id} className="notice">
-            🔔 {stock.symbol} is now ${stock.current_price} ({a.direction} your target of ${a.target_price})
+    <div className="terminal">
+      {/* ----- Chart panel ----- */}
+      <section className="panel">
+        <div className="chart-header">
+          <div>
+            <h2>{stock.symbol}</h2>
+            <span className="muted">{stock.company_name}</span>
           </div>
-        );
-      })}
+          <div className="big-price">
+            ${stock.current_price.toFixed(2)} <Change stock={stock} />
+          </div>
+          <div className="spacer" />
+          {!watching && <button onClick={() => actions.addToWatchlist(stock.stock_id)}>+ Watchlist</button>}
+          <button className="primary" onClick={actions.refreshPrices}>Refresh Prices</button>
+        </div>
 
-      <button onClick={refreshPrices}>Refresh Prices</button>
-      <p className="hint">(Prices are sample data that move randomly to simulate the market.)</p>
+        <StockChart symbol={symbol} alerts={alerts} refreshKey={stocks} />
+        <p className="hint">Each refresh adds a new day of prices in MySQL. Blue dashed lines are your alerts.</p>
+      </section>
 
-      <div className="cards">
-        <Link to="/search" className="card">🔍 Search stocks</Link>
-        <Link to="/watchlist" className="card">⭐ My watchlist</Link>
-        <Link to="/alerts" className="card">🔔 My alerts</Link>
-      </div>
+      {/* ----- Side panel ----- */}
+      <aside className="panel side">
+        <h3>Watchlist</h3>
+        <table className="mini">
+          <tbody>
+            {watchlist.map((w) => (
+              <tr key={w.watchlist_id} onClick={() => setSymbol(w.symbol)}
+                className={w.symbol === symbol ? 'selected' : ''}>
+                <td><b>{w.symbol}</b></td>
+                <td>{w.current_price.toFixed(2)}</td>
+                <td><Change stock={w} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {watchlist.length === 0 && <p className="muted">Empty. Add stocks from Search.</p>}
+
+        <h3>Triggered Alerts</h3>
+        {triggered.map((a) => (
+          <div key={a.alert_id} className="notice" onClick={() => setSymbol(a.symbol)}>
+            🔔 <b>{a.symbol}</b> is ${a.current_price.toFixed(2)}, {a.direction} ${a.target_price.toFixed(2)}
+          </div>
+        ))}
+        {triggered.length === 0 && <p className="muted">None yet.</p>}
+      </aside>
     </div>
   );
 }

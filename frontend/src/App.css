@@ -1,24 +1,62 @@
-body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f8; color: #222; }
-.app { max-width: 900px; margin: 0 auto; padding: 20px; }
+/* Light trading-terminal theme */
+:root {
+  --bg: #f0f3fa;       /* page background */
+  --panel: #ffffff;    /* cards and chart */
+  --line: #e0e3eb;     /* borders */
+  --text: #131722;
+  --muted: #787b86;
+  --blue: #2962ff;
+  --green: #26a69a;
+  --red: #ef5350;
+}
 
-nav { display: flex; align-items: center; gap: 16px; background: #1e3a5f; padding: 12px 20px; border-radius: 8px; }
-nav h1 { color: white; font-size: 20px; margin: 0 auto 0 0; }
-nav a { color: #cfe0f5; text-decoration: none; }
-nav a.active { color: white; font-weight: bold; text-decoration: underline; }
-.badge { background: #e63946; color: white; border-radius: 10px; padding: 1px 7px; font-size: 12px; }
+body { margin: 0; font-family: -apple-system, 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); }
+.app { padding: 0 16px 16px; }
 
-main { background: white; margin-top: 20px; padding: 20px; border-radius: 8px; }
+/* Top bar */
+nav { display: flex; align-items: center; gap: 4px; height: 48px; border-bottom: 1px solid var(--line); margin: 0 -16px 16px; padding: 0 16px; background: var(--panel); }
+.logo { font-weight: bold; margin-right: 20px; }
+nav a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 4px; }
+nav a:hover { background: var(--bg); color: var(--text); }
+nav a.active { color: var(--blue); background: rgba(41, 98, 255, 0.1); }
+.badge { background: var(--red); color: white; border-radius: 10px; padding: 1px 7px; font-size: 12px; }
 
-input, select { padding: 8px; margin: 4px; border: 1px solid #ccc; border-radius: 4px; }
-button { padding: 8px 12px; margin: 4px; background: #1e3a5f; color: white; border: none; border-radius: 4px; cursor: pointer; }
-button.danger { background: #e63946; }
+/* Panels */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+h2 { margin: 0 0 4px; }
+h3 { font-size: 13px; text-transform: uppercase; color: var(--muted); margin: 20px 0 8px; }
+h3:first-child { margin-top: 0; }
 
-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-th, td { text-align: left; padding: 10px; border-bottom: 1px solid #eee; }
-th { background: #f0f3f7; }
-tr.hit { background: #fff4d6; }
+/* Chart page layout: chart left, side panel right */
+.terminal { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+.chart-header { display: flex; align-items: center; gap: 24px; margin-bottom: 12px; }
+.big-price { font-size: 24px; font-weight: bold; }
+.spacer { flex: 1; }
+.chart { height: 460px; width: 100%; }
+.chart table { margin: 0; }                 /* keep table styles below off the chart */
+.chart td { padding: 0; border: 0; }
 
-.notice { background: #fff4d6; border-left: 4px solid #f4a100; padding: 10px; margin: 8px 0; }
-.hint { color: #777; font-size: 13px; }
-.cards { display: flex; gap: 12px; margin-top: 16px; }
-.card { flex: 1; padding: 20px; background: #f0f3f7; border-radius: 8px; text-align: center; text-decoration: none; color: #1e3a5f; font-weight: bold; }
+/* Forms and buttons */
+input, select { padding: 8px 10px; margin: 4px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px; }
+input.search { width: 320px; }
+button { padding: 7px 12px; margin: 2px; background: var(--bg); color: var(--text); border: none; border-radius: 4px; cursor: pointer; }
+button:hover { filter: brightness(0.95); }
+button.primary { background: var(--blue); color: white; }
+button.danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: normal; font-size: 13px; }
+tr.hit { background: rgba(38, 166, 154, 0.1); }
+table.mini { margin: 0; font-size: 14px; }
+table.mini tr { cursor: pointer; }
+table.mini tr:hover, table.mini tr.selected { background: var(--bg); }
+
+/* Colors and messages */
+.up { color: var(--green); }
+.down { color: var(--red); }
+.muted { color: var(--muted); }
+.hint { color: var(--muted); font-size: 13px; margin-bottom: 0; }
+.notice { background: rgba(41, 98, 255, 0.12); border-left: 3px solid var(--blue); padding: 8px 10px; margin: 6px 0; border-radius: 4px; font-size: 14px; cursor: pointer; }
+.error { background: rgba(239, 83, 80, 0.1); color: var(--red); border-left: 4px solid var(--red); padding: 10px; margin-bottom: 16px; border-radius: 4px; }
