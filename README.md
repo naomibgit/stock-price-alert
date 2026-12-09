@@ -21,7 +21,7 @@ stock-price-alert/
    npm install
    npm start
    ```
-5. Open http://localhost:5000. You should see `"database": "Connected to MySQL"`.
+5. Open http://localhost:5001. You should see `"database": "Connected to MySQL"`.
 6. Demo the endpoints with `backend/api-tests.http` (VS Code REST Client) or Postman.
 
 ### Frontend
@@ -48,7 +48,7 @@ Open the link it prints (usually http://localhost:5173).
 ### Milestone 3: Backend
 | Requirement | Where it is |
 |---|---|
-| Working Node.js/Express server | `server.js` runs on port 5000 |
+| Working Node.js/Express server | `server.js` runs on port 5001 |
 | MySQL database with 4+ related tables | `schema.sql` has `users`, `stocks`, `watchlist`, and `alerts`. `watchlist` and `alerts` use foreign keys to `users` and `stocks` |
 | Node.js ↔ MySQL connection | `db.js` uses `mysql2` with a connection pool. `GET /` proves the connection |
 | API endpoints for main functions | Users, stocks (search), watchlist, and alerts. See the table below |
@@ -65,4 +65,4 @@ users ──<  alerts   >── stocks
 One user can watch many stocks and set many alerts. Each watchlist row or alert links one user to one stock.
 
 ## Next (Milestone 4)
-Replace `sampleData.js` with `fetch('http://localhost:5000/api/...')` calls.
+Replace `sampleData.js` with `fetch('http://localhost:5001/api/...')` calls.
