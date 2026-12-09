@@ -10,5 +10,5 @@ const db = mysql.createPool({
   decimalNumbers: true, // return prices as numbers, not text
 });
 
-// .promise() lets us use async/await
+// .promise() lets me use async/await
 module.exports = db.promise();
