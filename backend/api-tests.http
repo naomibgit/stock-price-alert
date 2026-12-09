@@ -1,0 +1,51 @@
+### Demo the backend without the frontend.
+### Open in VS Code with the "REST Client" extension and click "Send Request",
+### or use Postman with the same URLs.
+
+### 1. Check the server + MySQL connection
+GET http://localhost:5000/
+
+### 2. RETRIEVE all stocks
+GET http://localhost:5000/api/stocks
+
+### 3. SEARCH stocks
+GET http://localhost:5000/api/stocks?search=tesla
+
+### 4. RETRIEVE one stock
+GET http://localhost:5000/api/stocks/AAPL
+
+### 5. CREATE a user
+POST http://localhost:5000/api/users
+Content-Type: application/json
+
+{ "username": "sam", "email": "sam@example.com" }
+
+### 6. RETRIEVE user 1's watchlist (JOIN watchlist + stocks)
+GET http://localhost:5000/api/watchlist/1
+
+### 7. CREATE: add NVDA (stock 5) to user 1's watchlist
+POST http://localhost:5000/api/watchlist
+Content-Type: application/json
+
+{ "user_id": 1, "stock_id": 5 }
+
+### 8. CREATE an alert: tell user 1 when MSFT goes above $425
+POST http://localhost:5000/api/alerts
+Content-Type: application/json
+
+{ "user_id": 1, "stock_id": 2, "target_price": 425, "direction": "above" }
+
+### 9. UPDATE an alert's target price
+PUT http://localhost:5000/api/alerts/1
+Content-Type: application/json
+
+{ "target_price": 198 }
+
+### 10. UPDATE a stock price (this triggers matching alerts)
+PUT http://localhost:5000/api/stocks/AAPL/price
+Content-Type: application/json
+
+{ "price": 201.25 }
+
+### 11. RETRIEVE user 1's alerts: the AAPL alert now shows triggered = 1
+GET http://localhost:5000/api/alerts/1
