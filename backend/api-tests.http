@@ -14,6 +14,9 @@ GET http://localhost:5001/api/stocks?search=tesla
 ### 4. RETRIEVE one stock
 GET http://localhost:5001/api/stocks/AAPL
 
+### 4b. RETRIEVE a stock's price history (the chart data)
+GET http://localhost:5001/api/stocks/AAPL/history
+
 ### 5. CREATE a user
 POST http://localhost:5001/api/users
 Content-Type: application/json
@@ -29,23 +32,32 @@ Content-Type: application/json
 
 { "user_id": 1, "stock_id": 5 }
 
-### 8. CREATE an alert: tell user 1 when MSFT goes above $425
+### 8. DELETE a watchlist entry (use a watchlist_id from request 6)
+DELETE http://localhost:5001/api/watchlist/1
+
+### 9. CREATE an alert: tell user 1 when MSFT goes above $425
 POST http://localhost:5001/api/alerts
 Content-Type: application/json
 
 { "user_id": 1, "stock_id": 2, "target_price": 425, "direction": "above" }
 
-### 9. UPDATE an alert's target price
+### 10. UPDATE an alert's target price
 PUT http://localhost:5001/api/alerts/1
 Content-Type: application/json
 
 { "target_price": 198 }
 
-### 10. UPDATE a stock price (this triggers matching alerts)
+### 11. UPDATE a stock price (this triggers matching alerts)
 PUT http://localhost:5001/api/stocks/AAPL/price
 Content-Type: application/json
 
 { "price": 201.25 }
 
-### 11. RETRIEVE user 1's alerts: the AAPL alert now shows triggered = 1
+### 12. UPDATE all prices randomly (the "Refresh Prices" button)
+POST http://localhost:5001/api/stocks/refresh
+
+### 13. RETRIEVE user 1's alerts: the AAPL alert now shows triggered = 1
 GET http://localhost:5001/api/alerts/1
+
+### 14. DELETE an alert
+DELETE http://localhost:5001/api/alerts/2

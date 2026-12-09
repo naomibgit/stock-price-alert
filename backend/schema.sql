@@ -1,5 +1,5 @@
 -- Stock Price Alert database
--- 4 related tables: users, stocks, watchlist, alerts
+-- 5 related tables: users, stocks, watchlist, alerts, price_history
 
 DROP DATABASE IF EXISTS stock_alert;
 CREATE DATABASE stock_alert;
@@ -40,6 +40,19 @@ CREATE TABLE alerts (
   FOREIGN KEY (user_id) REFERENCES users(user_id),
   FOREIGN KEY (stock_id) REFERENCES stocks(stock_id)
 );
+
+-- 5. Daily price history for the charts (one candle per stock per day)
+CREATE TABLE price_history (
+  history_id INT AUTO_INCREMENT PRIMARY KEY,
+  stock_id INT NOT NULL,
+  day DATE NOT NULL,
+  open DECIMAL(10,2) NOT NULL,
+  high DECIMAL(10,2) NOT NULL,
+  low DECIMAL(10,2) NOT NULL,
+  close DECIMAL(10,2) NOT NULL,
+  FOREIGN KEY (stock_id) REFERENCES stocks(stock_id)
+);
+-- (server.js fills in 60 days of history the first time it starts)
 
 -- Sample data
 INSERT INTO users (username, email) VALUES

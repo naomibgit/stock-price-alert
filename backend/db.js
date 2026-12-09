@@ -7,6 +7,7 @@ const db = mysql.createPool({
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'stock_alert',
+  decimalNumbers: true, // return prices as numbers, not text
 });
 
 // .promise() lets us use async/await
